@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Navos · AI Creative Agent</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--b0:#0f0f13;--b1:#16161a;--b2:#1e1e24;--b3:#282830;--b4:#33333d;--bd:#33333d;--bh:#4a4a58;--t:#ffffff;--t2:#a1a1aa;--t3:#71717a;--ac:#ff0050;--ag:rgba(255,0,80,.12);--cy:#00f2fe;--gn:#00e5a0;--wa:#ffb020;--er:#ff4455;--bl:#00f2fe;--pu:#6b4ce6;--or:#ff4a20;--fn:'Outfit',system-ui;--mo:'JetBrains Mono',monospace}
+*{margin:0;padding:0;box-sizing:border-box}body{font-family:var(--fn);background:var(--b0);color:var(--t);height:100vh;overflow:hidden}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:0 0}::-webkit-scrollbar-thumb{background:var(--bd);border-radius:2px}
+::selection{background:rgba(255,0,80,.3)}
+.shell{display:flex;height:100vh}
+
+/* NAV */
+.nav{width:220px;background:var(--b1);border-right:1px solid var(--bd);display:flex;flex-direction:column;flex-shrink:0}
+.nav-top{padding:18px 20px 14px;display:flex;align-items:center;gap:10px}
+.nav-logo{width:32px;height:32px;border-radius:8px;background:var(--t);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;color:#000;flex-shrink:0;position:relative;overflow:hidden}
+.nav-logo::before{content:'';position:absolute;top:-2px;left:-2px;width:10px;height:10px;background:var(--cy);border-radius:50%}
+.nav-logo::after{content:'';position:absolute;bottom:-2px;right:-2px;width:10px;height:10px;background:var(--ac);border-radius:50%}
+.nav-brand{font-size:16px;font-weight:800;letter-spacing:-.3px;color:var(--t)}.nav-brand span{color:var(--t2);font-weight:500;font-size:10px;display:block;margin-top:1px;letter-spacing:.5px}
+.nav-sec{padding:6px 12px;margin-top:4px}
+.nav-lbl{font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:1px;padding:0 10px;margin-bottom:6px}
+.ni{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;cursor:pointer;transition:.2s;font-size:13px;font-weight:600;color:var(--t2);border:none;background:none;width:100%;text-align:left;font-family:var(--fn)}
+.ni:hover{background:var(--b3);color:var(--t)}.ni.on{background:var(--b2);color:var(--t);box-shadow:inset 3px 0 0 var(--ac)}
+.ni .ico{width:20px;text-align:center;font-size:15px;flex-shrink:0}
+.ni .badge{margin-left:auto;font-size:9px;padding:2px 6px;border-radius:6px;font-weight:800;text-transform:uppercase}
+.badge-hot{background:var(--ac);color:#fff}
+.badge-new{background:var(--cy);color:#000}
+.badge-pop{background:var(--b3);color:var(--t);border:1px solid var(--bd)}
+.nav-sp{flex:1}
+.nav-auth{padding:10px 14px;border-top:1px solid var(--bd)}
+.na-connected{display:flex;align-items:center;gap:8px;font-size:11px}
+.na-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.na-dot.on{background:var(--gn)}.na-dot.off{background:var(--er)}
+.na-info{flex:1;min-width:0}.na-name{font-weight:600;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.na-sub{font-size:9px;color:var(--t3)}
+.na-btn{padding:4px 8px;border-radius:6px;border:1px solid var(--bd);background:none;color:var(--t3);font-size:9px;cursor:pointer;font-family:var(--fn);transition:.2s;flex-shrink:0}
+.na-btn:hover{border-color:var(--t2);color:var(--t2)}
+.nav-user{padding:10px 14px;border-top:1px solid var(--bd);display:flex;align-items:center;gap:8px}
+.nav-av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--bl),var(--pu));display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:#fff;flex-shrink:0}
+.nav-un{font-size:11px;font-weight:600}.nav-cr{font-size:9px;color:var(--t3)}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+
+/* HOME */
+#homeView{flex:1;overflow-y:auto;padding:40px}
+.hero{text-align:center;max-width:640px;margin:0 auto 40px}
+.hero h2{font-size:32px;font-weight:800;letter-spacing:-.5px;line-height:1.2;margin-bottom:12px}
+.hero h2 .g{background:linear-gradient(135deg,var(--cy),var(--t));-webkit-background-clip:text;-webkit-text-fill-color:transparent;position:relative;display:inline-block}
+.hero h2 .g::after{content:'';position:absolute;bottom:-2px;left:0;width:100%;height:3px;background:var(--ac);border-radius:2px}
+.hero p{font-size:14px;color:var(--t2);line-height:1.6}
+.url-bar{max-width:560px;margin:0 auto 40px;display:flex;align-items:center;background:var(--b2);border:1px solid var(--bd);border-radius:12px;padding:6px 6px 6px 18px;transition:.3s;box-shadow:0 4px 20px rgba(0,0,0,.2)}
+.url-bar:focus-within{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac), 0 8px 32px rgba(255,0,80,.15)}
+.url-bar input{flex:1;border:none;background:0;outline:none;font-size:14px;color:var(--t);font-family:var(--fn)}.url-bar input::placeholder{color:var(--t3)}
+.url-go{padding:12px 24px;border-radius:8px;border:none;background:var(--t);color:#000;font-size:13px;font-weight:800;cursor:pointer;font-family:var(--fn);transition:.2s;white-space:nowrap}
+.url-go:hover{transform:translateY(-1px);background:var(--cy)}
+.sec-label{font-size:11px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:1px;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.sec-label::after{content:'';flex:1;height:1px;background:var(--bd)}
+.scenes{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-bottom:40px}
+.scene{background:var(--b2);border:1px solid var(--bd);border-radius:14px;padding:20px;cursor:pointer;transition:.3s;position:relative;overflow:hidden}
+.scene:hover{border-color:var(--bh);transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.scene.feat{border-color:rgba(255,0,80,.3);background:linear-gradient(135deg,rgba(255,0,80,.05),var(--b2))}
+.scene.feat::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--ac)}
+.scene .si{font-size:32px;margin-bottom:12px;display:inline-block;padding:10px;background:var(--b3);border-radius:12px}
+.scene .sn{font-size:14px;font-weight:800;margin-bottom:6px;display:flex;align-items:center;gap:6px;letter-spacing:-.2px}
+.scene .sd{font-size:11.5px;color:var(--t2);line-height:1.5}
+.stag{font-size:8.5px;padding:2px 6px;border-radius:4px;font-weight:800;text-transform:uppercase}
+.recents{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.recent{background:var(--b2);border:1px solid var(--bd);border-radius:10px;padding:12px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:.2s}
+.recent:hover{border-color:var(--bh)}
+.recent .r-icon{width:42px;height:42px;border-radius:7px;background:var(--b3);display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0}
+.recent .r-info{flex:1;min-width:0}.recent .r-name{font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.recent .r-meta{font-size:9px;color:var(--t3);margin-top:1px}
+
+/* TOOLS & ASSETS */
+.asset-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-bottom:32px}
+.tpl-card{background:var(--b2);border:1px solid var(--bd);border-radius:12px;overflow:hidden;transition:.3s;cursor:pointer}
+.tpl-card:hover{transform:translateY(-2px);border-color:var(--bh);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.tpl-img{width:100%;aspect-ratio:16/9;background:var(--b3);position:relative;overflow:hidden}
+.tpl-img img{width:100%;height:100%;object-fit:cover;transition:.3s}
+.tpl-card:hover .tpl-img img{transform:scale(1.05)}
+.tpl-tag{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);padding:4px 8px;border-radius:6px;font-size:9px;font-weight:700;color:#fff;border:1px solid rgba(255,255,255,.1)}
+.tpl-use{position:absolute;bottom:10px;right:10px;background:var(--ac);padding:4px 8px;border-radius:6px;font-size:9px;font-weight:800;color:#fff}
+.tpl-info{padding:14px}
+.tpl-title{font-size:14px;font-weight:700;margin-bottom:6px;color:var(--t)}
+.tpl-desc{font-size:11.5px;color:var(--t2);line-height:1.5}
+
+.skill-card{background:linear-gradient(135deg,var(--b2),var(--b3));border:1px solid var(--bd);border-radius:12px;padding:16px;transition:.3s;position:relative;overflow:hidden}
+.skill-card:hover{border-color:var(--cy);box-shadow:0 4px 20px rgba(0,242,254,.1)}
+.skill-icon{width:40px;height:40px;border-radius:10px;background:rgba(0,242,254,.1);color:var(--cy);display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:12px}
+.skill-card.sc-viral .skill-icon{background:rgba(255,0,80,.1);color:var(--ac)}
+.skill-title{font-size:14px;font-weight:800;margin-bottom:8px}
+.skill-src{font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;display:flex;align-items:center;gap:4px}
+.skill-desc{font-size:11px;color:var(--t2);line-height:1.5;background:var(--b1);padding:10px;border-radius:8px;border:1px dashed var(--bd)}
+
+.data-board{background:var(--b2);border:1px solid var(--bd);border-radius:14px;padding:24px;margin-bottom:20px}
+.db-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.db-title{font-size:16px;font-weight:800;display:flex;align-items:center;gap:8px}
+.db-tabs{display:flex;gap:8px;background:var(--b1);padding:4px;border-radius:8px;border:1px solid var(--bd)}
+.db-tab{padding:6px 12px;font-size:11px;font-weight:600;color:var(--t3);border:none;background:none;border-radius:6px;cursor:pointer}
+.db-tab.on{background:var(--b3);color:var(--t)}
+.db-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.db-metric{background:var(--b1);border:1px solid var(--bd);padding:16px;border-radius:12px}
+.db-m-lbl{font-size:11px;color:var(--t2);margin-bottom:8px;text-transform:uppercase}
+.db-m-val{font-size:24px;font-weight:800;color:var(--t);margin-bottom:4px}
+.db-m-trend{font-size:11px;font-weight:600}
+.trend-up{color:var(--gn)}.trend-dn{color:var(--ac)}
+.db-chart{height:200px;background:var(--b1);border:1px dashed var(--bd);border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--t3);font-size:12px;position:relative;overflow:hidden}
+.db-chart::after{content:'';position:absolute;bottom:0;left:0;right:0;height:60%;background:linear-gradient(to top, rgba(0,242,254,.1), transparent)}
+.db-table{width:100%;border-collapse:collapse;margin-top:24px;font-size:12px}
+.db-table th{text-align:left;padding:12px;color:var(--t3);font-weight:600;border-bottom:1px solid var(--bd)}
+.db-table td{padding:12px;border-bottom:1px solid var(--bd);color:var(--t)}
+.db-table tr:hover td{background:var(--b3)}
+
+/* AGENT WORKSPACE */
+#agentView{display:none;flex:1;overflow:hidden}
+.ag-shell{display:flex;height:100%}
+.ag-chat{width:400px;flex-shrink:0;background:var(--b0);border-right:1px solid var(--bd);display:flex;flex-direction:column}
+.ag-ch{padding:12px 16px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:9px}
+.ag-back{width:30px;height:30px;border-radius:8px;border:1px solid var(--bd);background:none;color:var(--t2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;font-family:var(--fn);transition:.2s;flex-shrink:0}
+.ag-back:hover{border-color:var(--t2);color:var(--t)}
+.ag-cav{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--cy),var(--ac));display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.ag-cinf h3{font-size:12px;font-weight:600}.ag-cinf span{font-size:9px;color:var(--gn);font-weight:500;display:flex;align-items:center;gap:3px}.ag-cinf span::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--gn)}
+.ag-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:11px;scroll-behavior:smooth}
+.m{display:flex;gap:7px;animation:mI .22s ease}@keyframes mI{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
+.m-a{width:24px;height:24px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px}
+.m-a.ag{background:linear-gradient(135deg,var(--cy),var(--ac))}.m-a.us{background:linear-gradient(135deg,var(--bl),var(--pu));font-size:8px;font-weight:600;color:#fff}
+.m-b{flex:1;min-width:0}.m-n{font-size:9px;font-weight:600;color:var(--t2);margin-bottom:2px}
+.m-c{font-size:12px;line-height:1.6;background:var(--b2);border-radius:2px 10px 10px 10px;padding:9px 12px;border:1px solid var(--bd)}
+.m.u{flex-direction:row-reverse}.m.u .m-c{background:linear-gradient(135deg,rgba(59,130,246,.08),rgba(139,92,246,.05));border-color:rgba(59,130,246,.12);border-radius:10px 2px 10px 10px}.m.u .m-n{text-align:right}
+.cp{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
+.ck{font-size:10px;padding:4px 10px;border-radius:14px;border:1px solid var(--bd);background:var(--b3);color:var(--t2);cursor:pointer;transition:.2s;font-family:var(--fn);font-weight:500}
+.ck:hover{border-color:var(--ac);color:var(--ac);background:var(--ag)}
+.ag-in{padding:9px 12px;border-top:1px solid var(--bd);background:var(--b1)}
+.ag-iw{display:flex;align-items:center;gap:5px;background:var(--b3);border:1px solid var(--bd);border-radius:14px;padding:3px 3px 3px 12px;transition:.2s}
+.ag-iw:focus-within{border-color:var(--ac)}
+.ag-iw input{flex:1;border:none;background:0;outline:none;font-size:12px;color:var(--t);font-family:var(--fn)}.ag-iw input::placeholder{color:var(--t3)}
+.sn-btn{width:30px;height:30px;border-radius:50%;border:none;background:linear-gradient(135deg,var(--ac),var(--pu));color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s}.sn-btn:hover{transform:scale(1.05)}.sn-btn svg{width:13px;height:13px}
+
+/* RIGHT PANEL */
+.ag-panel{flex:1;background:var(--b1);display:flex;flex-direction:column;min-width:0}
+.ag-ph{padding:10px 18px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between}
+.ag-ph h2{font-size:14px;font-weight:700}
+.ag-ph .ph-tags{display:flex;gap:4px}
+.ph-tag{font-size:8.5px;padding:2px 7px;border-radius:6px;font-weight:600}
+.ph-tag-a{background:var(--ag);color:var(--ac)}.ph-tag-c{background:rgba(37,244,238,.1);color:var(--cy)}.ph-tag-g{background:rgba(0,214,143,.1);color:var(--gn)}
+.ag-pb{flex:1;overflow-y:auto;padding:18px}
+
+/* PANEL CONTENT — reusable blocks */
+.role-row{display:flex;gap:8px;margin-bottom:16px}
+.rp{flex:1;padding:12px;border-radius:10px;border:2px solid var(--bd);background:var(--b2);cursor:pointer;text-align:center;transition:.2s}
+.rp:hover{border-color:var(--bh)}.rp.on{border-color:var(--cy);background:rgba(37,244,238,.03)}
+.rp .ri{font-size:24px;display:block;margin-bottom:4px}
+.rp .rt{font-size:12px;font-weight:700;margin-bottom:2px}
+.rp .rd{font-size:9px;color:var(--t2);line-height:1.3}
+.auth-box{background:var(--b2);border:1px solid var(--bd);border-radius:10px;padding:16px;text-align:center}
+.auth-box p{font-size:11px;color:var(--t2);margin-bottom:10px}
+.qa-btn{padding:10px 28px;border-radius:9px;border:none;background:linear-gradient(135deg,var(--cy),#00b8d4);color:#000;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--fn);transition:.2s}
+.qa-btn:hover{transform:translateY(-1px)}
+.qa-btn:disabled{opacity:.35}
+
+.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-bottom:12px}
+.pc{background:var(--b2);border:1px solid var(--bd);border-radius:8px;overflow:hidden;cursor:pointer;transition:.2s;position:relative}
+.pc:hover{border-color:var(--ac)}.pc.sel{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+.pc.sel::after{content:'✓';position:absolute;top:5px;right:5px;width:16px;height:16px;border-radius:50%;background:var(--ac);color:#fff;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.pc .pimg{width:100%;aspect-ratio:1;background:var(--b3);display:flex;align-items:center;justify-content:center;font-size:32px;position:relative}
+.pc .pimg .comm{position:absolute;bottom:4px;left:4px;font-size:8px;padding:1.5px 4px;border-radius:3px;background:rgba(139,92,246,.85);color:#fff;font-weight:600}
+.pc .pif{padding:7px}.pc .pn{font-size:10px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px}
+.pc .pmeta{display:flex;justify-content:space-between}.pc .pp{font-size:10.5px;font-weight:700;color:var(--ac)}.pc .ps{font-size:8px;color:var(--t3)}
+
+.gc{display:grid;grid-template-columns:240px 1fr;gap:14px}
+.gprev{aspect-ratio:9/16;max-height:380px;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#1a0a18,#080818,#0a180a);position:relative;border:1px solid var(--bd)}
+.gprev .go{position:absolute;inset:0;background:linear-gradient(180deg,rgba(37,244,238,.03) 0%,rgba(254,44,85,.06) 50%,rgba(0,0,0,.6) 100%)}
+.gprev .gbot{position:absolute;bottom:12px;left:12px;right:12px;z-index:1}
+.gvp{background:rgba(0,0,0,.5);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.06);border-radius:8px;padding:7px;display:flex;align-items:center;gap:7px;margin-bottom:6px}
+.gvp .gi{width:30px;height:30px;border-radius:5px;background:var(--b3);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.gvp .gn{font-size:9px;font-weight:500}.gvp .gp{font-size:10px;font-weight:700;color:var(--ac)}
+.gvp .gb{font-size:7px;padding:2px 4px;border-radius:3px;background:var(--ac);color:#fff;font-weight:600;margin-left:auto}
+.gcap{font-size:10px;line-height:1.4;color:rgba(255,255,255,.85)}.gcap .ht{color:var(--cy);font-weight:500}
+.gf label{display:block;font-size:9.5px;font-weight:600;color:var(--t2);margin-bottom:3px;text-transform:uppercase;letter-spacing:.3px}
+.gf textarea,.gf select{width:100%;padding:7px 9px;font-size:11.5px;background:var(--b2);border:1px solid var(--bd);border-radius:7px;color:var(--t);font-family:var(--fn);outline:none;transition:.2s;resize:vertical}
+.gf textarea:focus,.gf select:focus{border-color:var(--ac)}.gf textarea{min-height:56px}
+.gf select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' fill='%239494b0' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 7px center}
+.sr{display:flex;gap:3px;flex-wrap:wrap}
+.sr-c{font-size:9.5px;padding:4px 9px;border-radius:12px;border:1px solid var(--bd);background:0;color:var(--t2);cursor:pointer;transition:.2s;font-family:var(--fn);font-weight:500}
+.sr-c:hover{border-color:var(--t2)}.sr-c.on{border-color:var(--ac);color:var(--ac);background:var(--ag)}
+.g-btn{padding:10px;border-radius:9px;border:none;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--fn);background:linear-gradient(135deg,var(--ac),var(--pu));color:#fff;transition:.2s;width:100%;display:flex;align-items:center;justify-content:center;gap:6px}
+.g-btn:hover{transform:translateY(-1px);box-shadow:0 3px 14px rgba(254,44,85,.2)}.g-btn:disabled{opacity:.3;pointer-events:none}
+.g-btn.sec{background:var(--b2);border:1px solid var(--bd);color:var(--t2)}.g-btn.sec:hover{border-color:var(--t2)}
+.prog{background:var(--b2);border:1px solid var(--bd);border-radius:8px;padding:10px;margin-top:6px}
+.prog .pr{display:flex;justify-content:space-between;font-size:10px;margin-bottom:4px}.prog .pl{color:var(--t2)}.prog .pv{font-family:var(--mo);font-size:9.5px}
+.pbar{height:3px;background:var(--b3);border-radius:2px;overflow:hidden}.pfill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--cy),var(--ac));transition:width .4s}
+
+/* PUBLISH */
+.pub-g{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pa{background:var(--b2);border:1px solid var(--bd);border-radius:8px;padding:10px;display:flex;align-items:center;gap:8px;cursor:pointer;transition:.2s}
+.pa:hover{border-color:var(--bl)}.pa.sel{border-color:var(--gn);background:rgba(0,214,143,.03)}
+.pa .pa-a{width:30px;height:30px;border-radius:50%;background:var(--b3);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.pa .pa-n{font-size:11px;font-weight:600}.pa .pa-m{font-size:8.5px;color:var(--t3)}
+.pa .pa-ck{width:14px;height:14px;border-radius:50%;border:2px solid var(--bd);display:flex;align-items:center;justify-content:center;font-size:7px;transition:.2s;margin-left:auto;flex-shrink:0}
+.pa.sel .pa-ck{border-color:var(--gn);background:var(--gn);color:#000}
+.pa.dis{opacity:.3;pointer-events:none}
+.pcb{background:var(--b2);border:1px solid var(--bd);border-radius:8px;padding:10px}
+.pcb .pct{font-size:10.5px;font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:5px}
+.pci{display:flex;flex-direction:column;gap:4px}
+.pci .pi{display:flex;align-items:center;gap:5px;font-size:10px;padding:5px 7px;border-radius:5px;background:var(--b3)}
+.pci .pi .ic{font-size:11px;flex-shrink:0}.pci .pi .lb{flex:1;color:var(--t2)}.pci .pi .rs{font-size:9px;font-weight:600}
+.rs.pass{color:var(--gn)}.rs.fail{color:var(--er)}
+
+.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:var(--b2);border:1px solid var(--gn);border-radius:10px;padding:10px 20px;font-size:11.5px;font-weight:500;color:var(--gn);z-index:200;display:none;animation:mI .3s ease;box-shadow:0 4px 16px rgba(0,0,0,.4)}
+
+.draft-card{background:var(--b2);border:1px solid var(--bd);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;transition:.2s;margin-bottom:12px}
+.draft-card.sel{border-color:var(--cy);box-shadow:0 0 0 1px var(--cy)}
+.draft-main{display:flex;gap:12px;padding:12px}
+.draft-media{width:110px;aspect-ratio:9/16;border-radius:8px;background:var(--b3);position:relative;flex-shrink:0;overflow:hidden}
+.draft-media img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.draft-info{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
+
+/* URL SCENE SPECIFIC */
+.url-res-card{background:var(--b2);border:1px solid var(--bd);border-radius:10px;padding:14px;margin-bottom:12px;}
+.url-res-card .ur-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.url-res-card .ur-title{font-size:10px;font-weight:600;color:var(--t3);text-transform:uppercase;}
+.url-res-card .ur-copy{font-size:9.5px;color:var(--bl);cursor:pointer;background:none;border:none;font-family:var(--fn);}
+.url-res-card .ur-copy:hover{color:var(--cy);}
+.url-res-card .ur-content{font-size:11.5px;line-height:1.5;color:var(--t);white-space:pre-wrap;}
+.url-tags{display:flex;flex-wrap:wrap;gap:6px;}
+.url-tag{font-size:10px;padding:3px 8px;border-radius:6px;background:rgba(37,244,238,.1);color:var(--cy);cursor:pointer;transition:.2s;}
+.url-tag:hover{background:rgba(37,244,238,.2);}
+
+.url-step-box{background:var(--b2);border:1px solid var(--bd);border-radius:10px;padding:16px;margin-bottom:16px;}
+.url-feat-list{list-style:none;margin-top:6px;font-size:11.5px;color:var(--t2);line-height:1.6;}
+.url-feat-list li{position:relative;padding-left:14px;margin-bottom:4px;}
+.url-feat-list li::before{content:'✨';position:absolute;left:0;top:1px;font-size:9px;}
+
+@media(max-width:900px){.nav{width:56px}.nav-brand,.nav-lbl,.ni span:not(.ico),.nav-un,.nav-cr,.na-name,.na-sub,.na-btn{display:none}.ag-chat{width:280px}}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<nav class="nav">
+  <div class="nav-top"><div class="nav-logo"></div><div class="nav-brand">Navos<span>Creative Agent</span></div></div>
+  <div class="nav-sec">
+    <div class="nav-lbl">出海转化场景</div>
+    <button class="ni on" id="navHome" onclick="goHome()"><span class="ico">🏠</span><span>创意工作台</span></button>
+    <button class="ni" id="navTts" onclick="openScene('tts')"><span class="ico">🛒</span><span>TikTok Shop 挂车</span><span class="badge badge-hot">主推</span></button>
+    <button class="ni" onclick="openScene('url')"><span class="ico">🔗</span><span>Amazon → TT 素材</span></button>
+    <button class="ni" onclick="openScene('viral')"><span class="ico">🔥</span><span>Instagram → TT 爆款</span><span class="badge badge-pop">热门</span></button>
+    <button class="ni" onclick="openScene('batch')"><span class="ico">🎮</span><span>游戏买量素材</span></button>
+    <button class="ni" onclick="openScene('avatar')"><span class="ico">🛍️</span><span>Shopify 独立站转化</span><span class="badge badge-new">NEW</span></button>
+  </div>
+  <div class="nav-sec" style="margin-top:6px">
+    <div class="nav-lbl">工具与资产</div>
+    <button class="ni" onclick="openAsset('tpl')"><span class="ico">📚</span><span>模板库市场</span></button>
+    <button class="ni" onclick="openAsset('skill')"><span class="ico">🧠</span><span>Skill 库</span></button>
+    <button class="ni" onclick="openAsset('data')"><span class="ico">📈</span><span>转化数据看板</span></button>
+  </div>
+  <div class="nav-sp"></div>
+  <div class="nav-auth" id="navAuth">
+    <div class="na-connected"><div class="na-dot off" id="authDot"></div><div class="na-info"><div class="na-name" id="authName">未连接 TikTok Shop</div><div class="na-sub" id="authSub">点击场景后授权</div></div></div>
+  </div>
+  <div class="nav-user"><div class="nav-av" style="background:var(--ac)">R</div><div><div class="nav-un">Ray</div><div class="nav-cr">🎫 58 credits</div></div></div>
+</nav>
+
+<div class="main">
+  <!-- HOME -->
+  <div id="homeView">
+    <div style="padding:0">
+      <div class="hero">
+        <h2>一键生成<span class="g">高转化出海素材</span></h2>
+        <p>支持 Amazon、Shopify、Instagram 等平台，轻松完成本地化创作与跨平台分发</p>
+      </div>
+      <div class="url-bar"><input placeholder="粘贴商品链接，如 Amazon / Shopify / 游戏落地页 URL..." id="urlIn"><button class="url-go" onclick="openScene('url')">一键生成</button></div>
+      <div class="sec-label">📌 核心转化场景</div>
+      <div class="scenes">
+        <div class="scene feat" onclick="openScene('tts')"><span class="si">🛒</span><div class="sn">TikTok Shop 挂车 <span class="stag badge-hot">主推</span></div><div class="sd">连接 TikTok Shop 店铺或达人号，AI 生成素材后预审并一键挂车发布</div></div>
+        <div class="scene" onclick="openScene('url')"><span class="si">�</span><div class="sn">Amazon → TT 素材</div><div class="sd">解析亚马逊商品链接，提取卖点并自动生成符合 TikTok 调性的带货短视频</div></div>
+        <div class="scene" onclick="openScene('viral')"><span class="si">🔥</span><div class="sn">IG → TT 爆款复刻 <span class="stag badge-pop">热门</span></div><div class="sd">输入 Instagram Reels 链接，AI 提取分镜与爆款脚本一键复刻</div></div>
+        <div class="scene" onclick="openScene('batch')"><span class="si">🎮</span><div class="sn">游戏买量素材</div><div class="sd">解析 App Store / Google Play 落地页，生成吸睛的游戏试玩与口播买量广告</div></div>
+        <div class="scene" onclick="openScene('avatar')"><span class="si">🛍️</span><div class="sn">Shopify 独立站转化 <span class="stag badge-new">NEW</span></div><div class="sd">抓取 Shopify 独立站商品图文，结合 AI 数字人生成高转化引流视频</div></div>
+        <div class="scene" onclick="openScene('img')"><span class="si">✨</span><div class="sn">图文 → 动态视频</div><div class="sd">上传单张电商产品图，使用 Seedance 2.0 模型直接生成动态展示视频</div></div>
+      </div>
+      <div class="sec-label">🕐 最近创作</div>
+      <div class="recents">
+        <div class="recent"><div class="r-icon"><img src="https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=100&q=80" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;"></div><div class="r-info"><div class="r-name">Glow Serum · TT 挂车</div><div class="r-meta">TikTok Shop · 2h 前 · <span style="color:var(--gn)">● 已发布</span></div></div></div>
+        <div class="recent"><div class="r-icon"><img src="https://images.unsplash.com/photo-1584916201218-f4242ceb4809?auto=format&fit=crop&w=100&q=80" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;"></div><div class="r-info"><div class="r-name">Crossbody Bag · Amazon</div><div class="r-meta">Amazon 转化 · 5h 前 · <span style="color:var(--wa)">⏳ 渲染中</span></div></div></div>
+        <div class="recent"><div class="r-icon"><img src="https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=100&q=80" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;"></div><div class="r-info"><div class="r-name">Retro Sunglasses · IG</div><div class="r-meta">IG 爆款复刻 · 昨天 · <span style="color:var(--gn)">● 已导出</span></div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AGENT VIEW -->
+  <div id="agentView" style="display:none;flex:1;overflow:hidden">
+    <div class="ag-shell">
+      <section class="ag-chat">
+        <div class="ag-ch">
+          <button class="ag-back" onclick="goHome()">←</button>
+          <div class="ag-cav" id="agIcon">🛍</div>
+          <div class="ag-cinf"><h3 id="agTitle">TikTok Shop Agent</h3><span id="agStatus">就绪</span></div>
+        </div>
+        <div class="ag-msgs" id="msgs"></div>
+        <div class="ag-in"><div class="ag-iw"><input id="ci" placeholder="输入指令..." onkeydown="if(event.key==='Enter')send()"><button class="sn-btn" onclick="send()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button></div></div>
+      </section>
+      <section class="ag-panel">
+        <div class="ag-ph"><h2 id="panelTitle">工作台</h2><div class="ph-tags" id="panelTags"></div></div>
+        <div class="ag-pb" id="panelBody"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ASSETS VIEW -->
+  <div id="assetView" style="display:none;flex:1;overflow-y:auto;padding:40px">
+    <div style="max-width:1000px;margin:0 auto" id="assetContainer"></div>
+  </div>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══ STATE (persists across scenes) ═══
+let S = { authed: false, role: 'seller', scene: null, step: 'auth', selProds: new Set() };
+
+const ITEMS = {
+  seller:[{e:'<img src="https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=200&q=80" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">',n:'Glow Vitamin C Serum',p:'$24.99',s:'2.3k'},{e:'<img src="https://images.unsplash.com/photo-1584916201218-f4242ceb4809?auto=format&fit=crop&w=200&q=80" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">',n:'Mini Crossbody Bag',p:'$18.50',s:'1.8k'},{e:'<img src="https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=200&q=80" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">',n:'Retro Polarized',p:'$12.99',s:'3.1k'},{e:'<img src="https://images.unsplash.com/photo-1586495777744-4413f21062fa?auto=format&fit=crop&w=200&q=80" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">',n:'Velvet Lip Clay',p:'$9.99',s:'4.5k'},{e:'<img src="https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=200&q=80" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">',n:'TWS Earbuds',p:'$29.90',s:'890'},{e:'<img src="https://images.unsplash.com/photo-1616683693504-3ea7e9ad6fec?auto=format&fit=crop&w=200&q=80" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">',n:'Ice Roller',p:'$7.50',s:'5.2k'}],
+  creator:[{e:'<img src="https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=200&q=80" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">',n:'Glow Serum',p:'$24.99',s:'2.3k',c:'15%'},{e:'<img src="https://images.unsplash.com/photo-1586495777744-4413f21062fa?auto=format&fit=crop&w=200&q=80" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">',n:'Lip Tint Set',p:'$16.99',s:'5.1k',c:'20%'},{e:'<img src="https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=200&q=80" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">',n:'Sunscreen SPF50',p:'$19.99',s:'3.8k',c:'12%'},{e:'<img src="https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?auto=format&fit=crop&w=200&q=80" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">',n:'Summer Dress',p:'$32.50',s:'1.2k',c:'18%'},{e:'<img src="https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=200&q=80" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">',n:'Hair Clip Set',p:'$8.99',s:'8.7k',c:'25%'},{e:'<img src="https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=200&q=80" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">',n:'UV Sunglasses',p:'$14.50',s:'4.5k',c:'22%'}]
+};
+
+function sn(el){document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));el.classList.add('on')}
+function toast(t,c){const e=document.getElementById('toast');e.textContent=t;e.style.borderColor=c||'var(--gn)';e.style.color=c||'var(--gn)';e.style.display='block';setTimeout(()=>e.style.display='none',2500)}
+
+// ═══ HOME ═══
+function goHome(){
+  document.getElementById('homeView').style.display='block';
+  document.getElementById('agentView').style.display='none';
+  document.getElementById('assetView').style.display='none';
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  document.getElementById('navHome').classList.add('on');
+  S.scene='home';
+  S.asset='';
+}
+
+// ═══ OPEN SCENE → Agent workspace ═══
+function openScene(scene){
+  S.scene=scene;
+  S.asset='';
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  document.querySelectorAll('.ni').forEach(b=>{
+    if(b.getAttribute('onclick')&&b.getAttribute('onclick').includes(`openScene('${scene}')`)) sn(b);
+  });
+  if(scene==='tts') document.getElementById('navTts').classList.add('on');
+  document.getElementById('homeView').style.display='none';
+  document.getElementById('assetView').style.display='none';
+  document.getElementById('agentView').style.display='flex'; // 修正为 flex
+
+  const titles={tts:'TikTok Shop 挂车 Agent',url:'Amazon → TT 素材 Agent',viral:'IG 爆款复刻 Agent',batch:'游戏买量素材 Agent',avatar:'Shopify 独立站 Agent',img:'图文→动态视频 Agent'};
+  const icons={tts:'🛒',url:'📦',viral:'🔥',batch:'🎮',avatar:'🛍️',img:'✨'};
+  document.getElementById('agTitle').textContent=titles[scene]||'Creative Agent';
+  document.getElementById('agIcon').textContent=icons[scene]||'🤖';
+  document.getElementById('msgs').innerHTML='';
+
+  if(scene==='tts'){
+    if(S.authed){ showTTSProducts(); am('a',`欢迎回来！TikTok Shop 已连接（${S.role==='creator'?'Affiliate Creator':'Seller'}）。已加载 ${getItems().length} 件商品，选择后我来生成视频。<div class="cp"><button class="ck" onclick="showTTSProducts()">📦 查看商品</button></div>`); }
+    else{ showTTSAuth(); am('a','你好！我是 TikTok Shop 挂车 Agent。<br><br>先选择你的身份并授权，我帮你完成选品→生成→预审→发布全流程。<div class="cp"><button class="ck" onclick="doAuth()">🔗 快速授权</button></div>'); }
+  } else if(scene==='url') {
+    showURLGen();
+    const urlInp = document.getElementById('urlIn');
+    const urlVal = urlInp ? urlInp.value.trim() : '';
+    if(urlVal) {
+      document.getElementById('urlInputPanel').value = urlVal;
+      am('a', `已接收链接：<a href="${urlVal}" target="_blank" style="color:var(--cy)">${urlVal}</a><br>点击下方按钮开始解析和生成素材。<div class="cp"><button class="ck" onclick="doURLGen()">⚡ 立即生成</button></div>`);
+    } else {
+      am('a','你好！我是 Amazon → TT 素材 Agent。<br><br>只需粘贴商品链接（支持 Shopify / Amazon 等），我能自动抓取商品信息并生成挂车视频的口播脚本、标题、配文和话题标签。<div class="cp"><button class="ck" onclick="document.getElementById(\'urlInputPanel\').focus()">🔗 粘贴链接</button></div>');
+    }
+  } else {
+    document.getElementById('panelTitle').textContent=titles[scene];
+    document.getElementById('panelTags').innerHTML='<span class="ph-tag ph-tag-a">开发中</span>';
+    document.getElementById('panelBody').innerHTML='<div style="text-align:center;padding:60px 0;color:var(--t3)"><div style="font-size:48px;margin-bottom:12px">'+icons[scene]+'</div><p style="font-size:13px">'+titles[scene]+' 场景即将上线</p><p style="font-size:11px;margin-top:6px;color:var(--t3)">敬请期待</p></div>';
+    am('a',`${titles[scene]}场景正在开发中，敬请期待！你可以先体验 TikTok 挂车场景。<div class="cp"><button class="ck" onclick="openScene('tts')">🛒 去 TikTok 挂车</button><button class="ck" onclick="goHome()">🏠 返回首页</button></div>`);
+  }
+}
+
+// ═══ ASSETS VIEW ═══
+function openAsset(asset){
+  S.asset=asset;
+  S.scene=null;
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  document.querySelectorAll('.ni').forEach(b=>{
+    if(b.getAttribute('onclick')&&b.getAttribute('onclick').includes(`openAsset('${asset}')`)) sn(b);
+  });
+  document.getElementById('homeView').style.display='none';
+  document.getElementById('agentView').style.display='none';
+  document.getElementById('assetView').style.display='block';
+  
+  const c = document.getElementById('assetContainer');
+  
+  if(asset === 'tpl') {
+    c.innerHTML = `
+      <div style="margin-bottom:32px;">
+        <h2 style="font-size:24px;font-weight:800;margin-bottom:8px;">📚 模板库市场</h2>
+        <p style="font-size:13px;color:var(--t2);">各场景精选的高转化优秀模板案例，支持一键套用</p>
+      </div>
+      <div class="asset-grid">
+        <div class="tpl-card">
+          <div class="tpl-img">
+            <span class="tpl-tag">美妆护肤</span>
+            <span class="tpl-use">24.5k 次使用</span>
+            <img src="https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=400&q=80">
+          </div>
+          <div class="tpl-info">
+            <div class="tpl-title">Before/After 惊艳对比</div>
+            <div class="tpl-desc">经典的护肤品带货框架，前3秒直接展示使用前后对比，极高停留率。</div>
+          </div>
+        </div>
+        <div class="tpl-card">
+          <div class="tpl-img">
+            <span class="tpl-tag">3C 数码</span>
+            <span class="tpl-use">18.2k 次使用</span>
+            <img src="https://images.unsplash.com/photo-1584916201218-f4242ceb4809?auto=format&fit=crop&w=400&q=80">
+          </div>
+          <div class="tpl-info">
+            <div class="tpl-title">极速卡点展示</div>
+            <div class="tpl-desc">适合小家电与配饰，配合强烈的节奏点快速展示产品多角度与核心卖点。</div>
+          </div>
+        </div>
+        <div class="tpl-card">
+          <div class="tpl-img">
+            <span class="tpl-tag">游戏买量</span>
+            <span class="tpl-use">9.8k 次使用</span>
+            <img src="https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=400&q=80">
+          </div>
+          <div class="tpl-info">
+            <div class="tpl-title">沉浸式第一视角试玩</div>
+            <div class="tpl-desc">模拟玩家第一视角操作，配合夸张的失败/成功反应口播，大幅提升下载转化。</div>
+          </div>
+        </div>
+        <div class="tpl-card">
+          <div class="tpl-img">
+            <span class="tpl-tag">服饰鞋包</span>
+            <span class="tpl-use">15.1k 次使用</span>
+            <img src="https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?auto=format&fit=crop&w=400&q=80">
+          </div>
+          <div class="tpl-info">
+            <div class="tpl-title">OOTD 变装挑战</div>
+            <div class="tpl-desc">转场变装特效模板，自带流行 BGM 节点，适合服装类 Affiliate 快速出量。</div>
+          </div>
+        </div>
+      </div>
+    `;
+  } else if (asset === 'skill') {
+    c.innerHTML = `
+      <div style="margin-bottom:32px;">
+        <h2 style="font-size:24px;font-weight:800;margin-bottom:8px;">🧠 Skill 库</h2>
+        <p style="font-size:13px;color:var(--t2);">基于千万级大盘数据总结的爆款规律与用户自定义经验</p>
+      </div>
+      <div class="asset-grid">
+        <div class="skill-card sc-viral">
+          <div class="skill-icon">🔥</div>
+          <div class="skill-src">✨ 爆款复刻提取</div>
+          <div class="skill-title">高完播前 3 秒 Hook</div>
+          <div class="skill-desc">"Stop scrolling! If you have [痛点], you need this..." 开场直接点出目标人群痛点，匹配夸张的视觉动作打断划屏惯性。</div>
+        </div>
+        <div class="skill-card">
+          <div class="skill-icon">💡</div>
+          <div class="skill-src">👤 用户自定义</div>
+          <div class="skill-title">痛点引入 + 场景化对比</div>
+          <div class="skill-desc">先展示没有该产品的糟糕日常（如杂乱的桌面），随后一键转场展示使用后的清爽效果，通过对比强化购买冲动。</div>
+        </div>
+        <div class="skill-card sc-viral">
+          <div class="skill-icon">✂️</div>
+          <div class="skill-src">✨ 爆款复刻提取</div>
+          <div class="skill-title">极速卡点剪辑节奏</div>
+          <div class="skill-desc">单个分镜时长不超过 1.5 秒，利用画面快速闪切保持用户注意力，配合有力的 Bass 节奏，完播率提升 40%。</div>
+        </div>
+        <div class="skill-card">
+          <div class="skill-icon">💬</div>
+          <div class="skill-src">👤 用户自定义</div>
+          <div class="skill-title">闺蜜安利式口播</div>
+          <div class="skill-desc">"I'm literally obsessed..." 采用随意的自拍视角和真诚的语气，降低广告防备心，大幅提高评论区的互动率。</div>
+        </div>
+      </div>
+    `;
+  } else if (asset === 'data') {
+    c.innerHTML = `
+      <div style="margin-bottom:32px;">
+        <h2 style="font-size:24px;font-weight:800;margin-bottom:8px;">📈 转化数据看板</h2>
+        <p style="font-size:13px;color:var(--t2);">电商转化核心指标与素材 ROI 追踪（数据更新至今日 10:00）</p>
+      </div>
+      
+      <div class="data-board">
+        <div class="db-header">
+          <div class="db-title">大盘概览</div>
+          <div class="db-tabs">
+            <button class="db-tab on">今日</button>
+            <button class="db-tab">近 7 天</button>
+            <button class="db-tab">近 30 天</button>
+          </div>
+        </div>
+        <div class="db-metrics">
+          <div class="db-metric">
+            <div class="db-m-lbl">总曝光量 (Views)</div>
+            <div class="db-m-val">1,284,500</div>
+            <div class="db-m-trend trend-up">↑ 12.5% 较昨日</div>
+          </div>
+          <div class="db-metric">
+            <div class="db-m-lbl">挂车点击 (Clicks)</div>
+            <div class="db-m-val">42,100</div>
+            <div class="db-m-trend trend-up">↑ 8.2% 较昨日</div>
+          </div>
+          <div class="db-metric">
+            <div class="db-m-lbl">总成交额 (GMV)</div>
+            <div class="db-m-val">$18,450.00</div>
+            <div class="db-m-trend trend-up">↑ 15.3% 较昨日</div>
+          </div>
+          <div class="db-metric">
+            <div class="db-m-lbl">综合转化率 (CVR)</div>
+            <div class="db-m-val">3.28%</div>
+            <div class="db-m-trend trend-dn">↓ 0.1% 较昨日</div>
+          </div>
+        </div>
+        <div class="db-chart">
+          近 7 日 GMV 与曝光量走势图（模拟渲染区域）
+        </div>
+      </div>
+      
+      <div class="data-board">
+        <div class="db-header" style="margin-bottom:12px;">
+          <div class="db-title">🔥 高转化素材 TOP 排名</div>
+        </div>
+        <table class="db-table">
+          <thead>
+            <tr>
+              <th>素材名称</th>
+              <th>所属场景</th>
+              <th>播放量</th>
+              <th>转化 GMV</th>
+              <th>千次展现价值 (RPM)</th>
+              <th>状态</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="font-weight:600;">Glow Serum - Before/After</td>
+              <td>TikTok 挂车</td>
+              <td>845.2k</td>
+              <td style="color:var(--gn);font-weight:700;">$9,240.00</td>
+              <td>$10.93</td>
+              <td><span style="color:var(--gn);">推广中</span></td>
+            </tr>
+            <tr>
+              <td style="font-weight:600;">Crossbody Bag - OOTD</td>
+              <td>Amazon 转化</td>
+              <td>312.8k</td>
+              <td style="color:var(--gn);font-weight:700;">$4,150.00</td>
+              <td>$13.26</td>
+              <td><span style="color:var(--gn);">推广中</span></td>
+            </tr>
+            <tr>
+              <td style="font-weight:600;">Retro Sunglasses - Unboxing</td>
+              <td>IG 爆款复刻</td>
+              <td>120.5k</td>
+              <td style="color:var(--wa);font-weight:700;">$1,820.00</td>
+              <td>$15.10</td>
+              <td><span style="color:var(--t3);">流量衰退</span></td>
+            </tr>
+            <tr>
+              <td style="font-weight:600;">Lip Clay - ASMR Texture</td>
+              <td>TikTok 挂车</td>
+              <td>98.4k</td>
+              <td style="color:var(--wa);font-weight:700;">$980.00</td>
+              <td>$9.95</td>
+              <td><span style="color:var(--gn);">推广中</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+}
+
+// ═══ URL SCENE PANELS ═══
+function showURLGen() {
+  document.getElementById('panelTitle').textContent='Amazon → TT 素材生成';
+  document.getElementById('panelTags').innerHTML='<span class="ph-tag ph-tag-a">AI Agent</span><span class="ph-tag ph-tag-c">Web Scraper</span>';
+  document.getElementById('panelBody').innerHTML=`
+    <div class="url-step-box" id="urlStep1">
+      <div style="margin-bottom:12px;">
+        <label style="font-size:10.5px;font-weight:600;color:var(--t2);text-transform:uppercase;margin-bottom:6px;display:block;">1. 商品链接解析</label>
+        <input id="urlInputPanel" type="url" placeholder="粘贴 Shopify / Amazon / TikTok Shop 商品链接..." style="width:100%; padding:10px 12px; font-size:12px; background:var(--b1); border:1px solid var(--bd); border-radius:8px; color:var(--t); outline:none; transition:.2s;" onfocus="this.style.borderColor='var(--cy)'" onblur="this.style.borderColor='var(--bd)'">
+      </div>
+      <button class="g-btn" id="urlGenBtn" onclick="doURLGen()">⚡ 抓取商品信息</button>
+      <div class="prog" id="urlProgBox" style="display:none;margin-top:12px">
+        <div class="pr"><span class="pl" id="urlProgL">抓取中</span><span class="pv" id="urlProgV">0%</span></div>
+        <div class="pbar"><div class="pfill" id="urlProgF" style="width:0"></div></div>
+      </div>
+    </div>
+    
+    <div id="urlStep2" style="display:none;">
+      <!-- 将由 renderURLParsed 填充 -->
+    </div>
+    
+    <div id="urlStep3" style="display:none;">
+      <!-- 将由 renderURLDrafts 填充 -->
+    </div>
+  `;
+}
+
+function doURLGen() {
+  const urlVal = document.getElementById('urlInputPanel').value.trim();
+  if(!urlVal) {
+    am('a', '请先在上方输入框粘贴商品链接。');
+    document.getElementById('urlInputPanel').focus();
+    return;
+  }
+  
+  const b = document.getElementById('urlGenBtn');
+  b.disabled = true;
+  b.textContent = '🔍 正在抓取商品信息...';
+  
+  const progBox = document.getElementById('urlProgBox');
+  const progL = document.getElementById('urlProgL');
+  const progV = document.getElementById('urlProgV');
+  const progF = document.getElementById('urlProgF');
+  const step2 = document.getElementById('urlStep2');
+  const step3 = document.getElementById('urlStep3');
+  
+  progBox.style.display = 'block';
+  step2.style.display = 'none';
+  step3.style.display = 'none';
+  
+  am('a', `🔍 正在尝试访问并抓取商品链接信息...`);
+  
+  // Step 1: Simulate Scraping
+  let p = 0;
+  progL.textContent = '抓取网页 (Scraping)';
+  
+  const scrapeIv = setInterval(() => {
+    p += Math.random() * 15 + 5;
+    if(p >= 100) {
+      p = 100;
+      clearInterval(scrapeIv);
+      b.disabled = false;
+      b.textContent = '🔄 重新抓取';
+      
+      renderURLParsed();
+      am('a', `✅ 抓取成功！已提取商品主图、核心卖点和目标人群。请确认信息，并选择接下来要生成的格式（图文或视频）。`);
+    }
+    progV.textContent = Math.round(p) + '%';
+    progF.style.width = p + '%';
+  }, 150);
+}
+
+function renderURLParsed() {
+  const parsedData = {
+    title: "Glow Vitamin C Serum - Glass Skin Essence",
+    price: "$24.99",
+    img: "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=200&q=80",
+    platform: "Shopify",
+    sellingPoints: [
+      "20% 纯维C精华，深层提亮肤色",
+      "快速吸收，无黏腻感",
+      "2周内有效淡化痘印与黑斑",
+      "适合所有肤质（敏感肌可用）"
+    ],
+    targetAudience: "追求无瑕水光肌（Glass Skin）的年轻女性，有抗初老、去黄提亮需求的群体。"
+  };
+
+  S.urlPostType = 'video';
+
+  const html = `
+    <div class="url-step-box">
+      <label style="font-size:10.5px;font-weight:600;color:var(--t2);text-transform:uppercase;margin-bottom:12px;display:block;">2. 商品解析结果</label>
+      
+      <div style="display:flex; gap:16px; margin-bottom:16px; background:var(--b3); padding:14px; border-radius:10px; border:1px solid var(--bd);">
+        <div style="width:100px; height:100px; border-radius:8px; overflow:hidden; flex-shrink:0; background:var(--b2);">
+          <img src="${parsedData.img}" style="width:100%;height:100%;object-fit:cover;">
+        </div>
+        <div style="flex:1; min-width:0;">
+          <div style="font-size:9px;color:var(--t3);margin-bottom:4px;text-transform:uppercase;">${parsedData.platform} · 已识别</div>
+          <div style="font-size:13px;font-weight:700;color:var(--t);line-height:1.4;margin-bottom:4px;">${parsedData.title}</div>
+          <div style="font-size:13px;font-weight:700;color:var(--gn);margin-bottom:10px;">${parsedData.price}</div>
+          
+          <div style="font-size:10.5px;font-weight:600;color:var(--t2);margin-bottom:2px;">🎯 核心卖点</div>
+          <ul class="url-feat-list">
+            ${parsedData.sellingPoints.map(p => `<li>${p}</li>`).join('')}
+          </ul>
+        </div>
+      </div>
+
+      <div style="margin-bottom:16px;">
+        <div style="font-size:10.5px;font-weight:600;color:var(--t2);margin-bottom:4px;">👥 目标人群</div>
+        <div style="background:var(--b1); border:1px solid var(--bd); padding:10px 12px; border-radius:8px; font-size:11px; color:var(--t); line-height:1.5;">
+          ${parsedData.targetAudience}
+        </div>
+      </div>
+
+      <div style="border-top:1px solid var(--bd); padding-top:16px;">
+        <label style="font-size:10.5px;font-weight:600;color:var(--t2);text-transform:uppercase;margin-bottom:8px;display:block;">生成偏好设置</label>
+        <div class="sr" style="margin-bottom:14px;">
+          <button class="sr-c on" onclick="S.urlPostType='video';this.parentElement.querySelectorAll('.sr-c').forEach(c=>c.classList.remove('on'));this.classList.add('on')">🎬 视频挂车</button>
+          <button class="sr-c" onclick="S.urlPostType='image';this.parentElement.querySelectorAll('.sr-c').forEach(c=>c.classList.remove('on'));this.classList.add('on')">�️ 图文挂车</button>
+        </div>
+        <button class="g-btn" id="urlCreateBtn" onclick="doURLCreate()">⚡ 生成 3 组方案</button>
+      </div>
+    </div>
+  `;
+  
+  const step2 = document.getElementById('urlStep2');
+  step2.innerHTML = html;
+  step2.style.display = 'block';
+}
+
+function doURLCreate() {
+  const b = document.getElementById('urlCreateBtn');
+  b.disabled = true;
+  b.textContent = '⏳ AI 创作中...';
+  
+  am('a', `⚡ 正在根据解析到的卖点，为您生成 3 组${S.urlPostType==='video'?'视频':'图文'}挂车方案...`);
+  
+  setTimeout(() => {
+    b.disabled = false;
+    b.textContent = '🔄 重新生成';
+    renderURLDrafts();
+    toast('✅ 3 组方案生成完成！');
+    am('a', '✅ 方案已生成！请在右侧确认文案和标签，调整后可直接发布。<div class="cp"><button class="ck" onclick="showTTSPub()">🚀 去发布</button></div>');
+  }, 1500);
+}
+
+function renderURLDrafts() {
+  const isVideo = S.urlPostType === 'video';
+  const drafts = [
+    {
+      img: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=300&q=80',
+      prompt: 'Close-up serum drops, golden hour lighting. Glowing skin effect.',
+      style: '✨ Clean & Aesthetic',
+      caption: 'Unlock your glass skin glow today! 💧✨',
+      tags: '#GlowUp #SkincareRoutine #TikTokMadeMeBuyIt'
+    },
+    {
+      img: 'https://images.unsplash.com/photo-1616683693504-3ea7e9ad6fec?auto=format&fit=crop&w=300&q=80',
+      prompt: 'Dynamic transition from dull to radiant skin. Fast-paced beat.',
+      style: '⚡ 快节奏展示',
+      caption: 'The only serum you will ever need! Grab yours now before it sells out! 🏃‍♀️💨',
+      tags: '#MustHave #BeautyHacks #ShopNow'
+    },
+    {
+      img: 'https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=300&q=80',
+      prompt: 'ASMR texture smearing, soft whispers, relaxing background music.',
+      style: '� ASMR 沉浸',
+      caption: 'Listen to this texture... pure magic on the skin 🎧✨',
+      tags: '#ASMRSkincare #TextureTuesday #Beauty'
+    }
+  ];
+
+  const html = `
+    <div style="margin-bottom:12px;font-size:10.5px;font-weight:600;color:var(--t2);text-transform:uppercase;">3. 生成草稿方案</div>
+    <div style="display:flex; flex-direction:column; gap:12px; margin-bottom:16px;">
+      ${drafts.map((d, i) => `
+        <div class="draft-card sel" id="urldraft-${i}">
+          <div style="padding:10px 14px; border-bottom:1px solid var(--bd); display:flex; justify-content:space-between; align-items:center; background:var(--b3);">
+            <div style="font-size:11px; font-weight:700; color:var(--t);">方案 ${i+1} <span style="font-size:9px; font-weight:500; color:var(--t3); margin-left:6px;">${isVideo?'🎬 视频':'🖼️ 图文'}</span></div>
+            <label style="font-size:10px; display:flex; align-items:center; gap:4px; cursor:pointer;">
+              <input type="checkbox" checked onchange="document.getElementById('urldraft-${i}').classList.toggle('sel', this.checked)">
+              <span>选择发布</span>
+            </label>
+          </div>
+          <div class="draft-main">
+            <div class="draft-media">
+              <img src="${d.img}">
+              ${isVideo ? `<div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:32px; height:32px; border-radius:50%; background:rgba(0,0,0,0.6); display:flex; align-items:center; justify-content:center; color:#fff; font-size:14px; box-shadow:0 2px 8px rgba(0,0,0,0.3);">▶</div>` : `<div style="position:absolute; top:6px; right:6px; background:rgba(0,0,0,0.6); padding:2px 6px; border-radius:4px; font-size:9px; color:#fff;">1/3</div>`}
+            </div>
+            <div class="draft-info">
+              <div class="gf">
+                <label>生成提示词 & 风格</label>
+                <div style="display:flex; gap:6px; margin-bottom:4px;">
+                  <span style="font-size:9px; padding:3px 6px; border-radius:4px; background:rgba(37,244,238,.1); color:var(--cy); border:1px solid rgba(37,244,238,.2);">${d.style}</span>
+                </div>
+                <textarea style="min-height:36px; font-size:10.5px; color:var(--t2);">${d.prompt}</textarea>
+              </div>
+              <div class="gf">
+                <label>发布文案</label>
+                <textarea style="min-height:36px; font-size:10.5px;">${d.caption}</textarea>
+              </div>
+              <div class="gf">
+                <label>标签 (Tags)</label>
+                <input type="text" value="${d.tags}" style="width:100%; padding:6px 8px; font-size:10.5px; background:var(--b2); border:1px solid var(--bd); border-radius:6px; color:var(--t); outline:none;">
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+    
+    <div id="urlPubActionBox" style="padding-top:6px; border-top:1px solid var(--bd);">
+      ${!S.authed ? `
+        <div style="background:var(--b2);border:1px solid rgba(254,44,85,.3);border-radius:10px;padding:16px;text-align:center;margin-bottom:12px;">
+          <p style="font-size:11px;color:var(--t2);margin-bottom:10px;">尚未连接 TikTok Shop，授权后即可一键发布</p>
+          <button class="qa-btn" onclick="doURLAuth()">🔗 连接 TikTok Shop 并发布</button>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="g-btn sec" onclick="document.getElementById('urlInputPanel').focus(); window.scrollTo(0,0);">← 重新解析</button>
+        </div>
+      ` : `
+        <div style="display:flex;gap:6px;">
+          <button class="g-btn sec" onclick="document.getElementById('urlInputPanel').focus(); window.scrollTo(0,0);">← 重新解析</button>
+          <button class="g-btn" style="background:linear-gradient(135deg,var(--gn),#00b8d4);color:#000;" onclick="showTTSPub()">🚀 去发布选中的方案 →</button>
+        </div>
+      `}
+    </div>
+  `;
+  
+  const step3 = document.getElementById('urlStep3');
+  step3.innerHTML = html;
+  step3.style.display = 'block';
+}
+
+function doURLAuth() {
+  toast('🔄 OAuth 授权中...');
+  am('a', '正在请求 TikTok Shop 授权...');
+  setTimeout(() => {
+    S.authed = true;
+    updAuth();
+    toast('✅ TikTok Shop 授权成功！');
+    am('a', `✅ 授权成功！身份：<strong>${S.role==='creator'?'Affiliate Creator':S.role==='agency'?'Agency':'Seller'}</strong>。现在您可以将选中的方案发布到 TikTok Shop 了。<div class="cp"><button class="ck" onclick="showTTSPub()">🚀 去发布</button></div>`);
+    // 重新渲染底部的操作按钮
+    renderURLDrafts();
+  }, 1200);
+}
+
+// ═══ CHAT ═══
+function am(w,h){const d=document.getElementById('msgs'),m=document.createElement('div');m.className=w==='a'?'m':'m u';m.innerHTML=w==='a'?`<div class="m-a ag">${document.getElementById('agIcon').textContent}</div><div class="m-b"><div class="m-n">Agent</div><div class="m-c">${h}</div></div>`:`<div class="m-a us">R</div><div class="m-b"><div class="m-n">Ray</div><div class="m-c">${h}</div></div>`;d.appendChild(m);d.scrollTop=d.scrollHeight}
+
+function send(){
+  const i=document.getElementById('ci'),t=i.value.trim();if(!t)return;am('u',t);i.value='';const l=t.toLowerCase();
+  setTimeout(()=>{
+    if(S.scene==='tts'){
+      if(!S.authed&&(l.includes('授权')||l.includes('连接'))){am('a','请在右侧选择身份并点击授权。<div class="cp"><button class="ck" onclick="doAuth()">🔗 授权</button></div>');showTTSAuth();return}
+      if(l.includes('选品')||l.includes('商品')||l.includes('橱窗')){if(!S.authed){am('a','请先授权。<div class="cp"><button class="ck" onclick="doAuth()">🔗 授权</button></div>');}else{am('a','已加载商品列表，请在右侧选择。');showTTSProducts();}return}
+      if(l.includes('生成')||l.includes('视频')){if(!S.authed){am('a','请先授权。');return}am('a','已打开生成工作台。<div class="cp"><button class="ck" onclick="showTTSGen()">⚡ 去生成</button></div>');showTTSGen();return}
+      if(l.includes('发布')||l.includes('挂车')){if(!S.authed){am('a','请先授权。');return}am('a','已打开发布面板。Pre-check 失败会<strong style="color:var(--er)">强制阻止发布</strong>。<div class="cp"><button class="ck" onclick="showTTSPub()">🚀 去发布</button></div>');showTTSPub();return}
+      if(l.includes('seller')||l.includes('卖家')){S.role='seller';showTTSAuth();am('a','已切换为 Seller 身份。');return}
+      if(l.includes('creator')||l.includes('达人')){S.role='creator';showTTSAuth();am('a','已切换为 Affiliate Creator 身份，将使用 Get Showcase Products API 获取橱窗佣金商品。');return}
+      if(l.includes('agency')||l.includes('mcn')){S.role='agency';showTTSAuth();am('a','已切换为 Agency/MCN 身份。');return}
+      if(l.includes('断开')||l.includes('disconnect')){S.authed=false;updAuth();showTTSAuth();am('a','已断开 TikTok Shop 连接。<div class="cp"><button class="ck" onclick="doAuth()">🔗 重新授权</button></div>');return}
+      if(l.includes('首页')||l.includes('返回')||l.includes('home')){goHome();return}
+    }
+    am('a','收到！<div class="cp"><button class="ck" onclick="showTTSProducts()">📦 选品</button><button class="ck" onclick="showTTSGen()">⚡ 生成</button><button class="ck" onclick="showTTSPub()">🚀 发布</button><button class="ck" onclick="goHome()">🏠 首页</button></div>');
+  },500);
+}
+
+// ═══ TTS PANELS ═══
+function getItems(){return S.role==='creator'||S.role==='agency'?ITEMS.creator:ITEMS.seller}
+
+function showTTSAuth(){
+  S.step='auth';
+  document.getElementById('panelTitle').textContent='身份 & 授权';
+  document.getElementById('panelTags').innerHTML='<span class="ph-tag ph-tag-c">OAuth 2.0</span>';
+  const connected = S.authed ? `<div class="auth-box" style="border-color:var(--gn)"><p style="color:var(--gn)">✅ 已连接 · ${S.role==='creator'?'Affiliate Creator':S.role==='agency'?'Agency':'Seller'} · Token 有效</p><button class="qa-btn" style="background:var(--b3);border:1px solid var(--bd);color:var(--t2)" onclick="S.authed=false;updAuth();showTTSAuth();am('a','已断开。')">断开连接</button></div>` : `<div class="auth-box"><p>OAuth 2.0 授权 · Token 24h 自动刷新 · refresh_token 1 年</p><button class="qa-btn" onclick="doAuth()">🔗 连接 TikTok Shop</button></div>`;
+  document.getElementById('panelBody').innerHTML=`<div class="role-row"><div class="rp${S.role==='seller'?' on':''}" onclick="S.role='seller';showTTSAuth()"><span class="ri">🏪</span><div class="rt">Seller</div><div class="rd">自家店铺商品<br>Get Shop Products</div></div><div class="rp${S.role==='creator'?' on':''}" onclick="S.role='creator';showTTSAuth()"><span class="ri">🎬</span><div class="rt">Affiliate 达人</div><div class="rd">橱窗佣金商品<br>Get Showcase Products</div></div><div class="rp${S.role==='agency'?' on':''}" onclick="S.role='agency';showTTSAuth()"><span class="ri">🏢</span><div class="rt">Agency/MCN</div><div class="rd">多达人矩阵<br>批量授权管理</div></div></div>${connected}`;
+}
+
+function doAuth(){
+  toast('🔄 OAuth 授权中...');
+  setTimeout(()=>{
+    S.authed=true; updAuth();
+    toast('✅ TikTok Shop 授权成功！');
+    am('a',`✅ 授权成功！身份：<strong>${S.role==='creator'?'Affiliate Creator':S.role==='agency'?'Agency':'Seller'}</strong>，检测到 ${getItems().length} 件${S.role==='creator'?'橱窗佣金':'店铺'}商品。<div class="cp"><button class="ck" onclick="showTTSProducts()">📦 开始选品</button></div>`);
+    showTTSProducts();
+  },1200);
+}
+
+function updAuth(){
+  document.getElementById('authDot').className='na-dot '+(S.authed?'on':'off');
+  document.getElementById('authName').textContent=S.authed?'GlowBeauty Store':'未连接 TikTok Shop';
+  document.getElementById('authSub').textContent=S.authed?(S.role==='creator'?'Affiliate Creator':S.role==='agency'?'Agency':'Seller')+' · Token 有效':'点击场景后授权';
+}
+
+function showTTSProducts(){
+  S.step='products';
+  const items=getItems();
+  const api=S.role==='creator'||S.role==='agency'?'Get Showcase Products':'Get Shop Products';
+  document.getElementById('panelTitle').textContent='选品';
+  document.getElementById('panelTags').innerHTML=`<span class="ph-tag ph-tag-c">${api} API</span><span class="ph-tag ph-tag-a">${items.length} 件</span>`;
+  document.getElementById('panelBody').innerHTML=`<div class="pg" id="pg"></div><div style="display:flex;gap:6px;justify-content:flex-end;margin-top:8px"><button class="g-btn sec" style="width:auto;padding:8px 16px" onclick="showTTSAuth()">← 授权</button><button class="g-btn" style="width:auto;padding:8px 20px" onclick="if(!S.selProds.size){am('a','请至少选择一件商品');return}showTTSGen()">下一步：生成 →</button></div>`;
+  renderPG();
+}
+
+function renderPG(){
+  const items=getItems(),g=document.getElementById('pg');
+  g.innerHTML=items.map((p,i)=>`<div class="pc${S.selProds.has(i)?' sel':''}" onclick="S.selProds.has(${i})?S.selProds.delete(${i}):S.selProds.add(${i});renderPG();am('a','已选 '+S.selProds.size+' 件商品')"><div class="pimg">${p.e}${p.c?`<span class="comm">💰 ${p.c}</span>`:''}</div><div class="pif"><div class="pn">${p.n}</div><div class="pmeta"><span class="pp">${p.p}</span><span class="ps">${p.s}单</span></div></div></div>`).join('');
+}
+
+function showTTSGen(){
+  S.step='generate';
+  document.getElementById('panelTitle').textContent='生成挂车内容';
+  document.getElementById('panelTags').innerHTML='<span class="ph-tag ph-tag-a">AI 批量创作</span>';
+  
+  document.getElementById('panelBody').innerHTML=`
+    <div style="background:var(--b2); border:1px solid var(--bd); border-radius:10px; padding:16px; margin-bottom:16px;">
+      <div style="margin-bottom: 12px;">
+         <label style="font-size:10.5px;font-weight:600;color:var(--t2);text-transform:uppercase;margin-bottom:6px;display:block;">内容形式</label>
+         <div class="sr">
+           <button class="sr-c on" onclick="S.postType='video';this.parentElement.querySelectorAll('.sr-c').forEach(c=>c.classList.remove('on'));this.classList.add('on')">🎬 视频挂车</button>
+           <button class="sr-c" onclick="S.postType='image';this.parentElement.querySelectorAll('.sr-c').forEach(c=>c.classList.remove('on'));this.classList.add('on')">🖼️ 图文挂车</button>
+         </div>
+      </div>
+      <button class="g-btn" id="genBtn" onclick="doGen()">⚡ AI 一键生成 3 组方案</button>
+      <div class="prog" id="progBox" style="display:none;margin-top:12px">
+        <div class="pr"><span class="pl" id="progL">创作中</span><span class="pv" id="progV">0%</span></div>
+        <div class="pbar"><div class="pfill" id="progF" style="width:0"></div></div>
+      </div>
+    </div>
+
+    <div id="draftsBox" style="display:none; flex-direction:column; padding-bottom:10px;"></div>
+    
+    <div id="pubActionBox" style="display:none; padding-top:6px; border-top:1px solid var(--bd);">
+      <div style="display:flex;gap:6px;">
+        <button class="g-btn sec" onclick="showTTSProducts()">← 重新选品</button>
+        <button class="g-btn" style="background:linear-gradient(135deg,var(--gn),#00b8d4);color:#000;" onclick="showTTSPub()">🚀 去发布选中的方案 →</button>
+      </div>
+    </div>
+  `;
+  S.postType = 'video';
+}
+
+function doGen(){
+  const b=document.getElementById('genBtn');b.disabled=true;b.textContent='⏳ AI 创作中...';
+  document.getElementById('progBox').style.display='block';
+  document.getElementById('draftsBox').style.display='none';
+  document.getElementById('pubActionBox').style.display='none';
+  
+  am('a',`⚡ 正在为您生成 3 组${S.postType==='video'?'视频':'图文'}挂车方案...`);
+  
+  let p=0;const iv=setInterval(()=>{p+=Math.random()*15+5;if(p>=100){p=100;clearInterval(iv);
+    document.getElementById('progL').textContent='✅ 生成完成';
+    b.disabled=false;b.textContent='🔄 重新生成';
+    
+    renderDrafts();
+    
+    toast('✅ 3 组方案生成完成！');
+    am('a','✅ 方案已生成！请在右侧确认文案和标签，调整后可直接发布。<div class="cp"><button class="ck" onclick="showTTSPub()">🚀 去发布</button></div>');
+  }
+  document.getElementById('progV').textContent=Math.round(p)+'%';
+  document.getElementById('progF').style.width=p+'%';
+  }, 200);
+}
+
+function renderDrafts() {
+  const isVideo = S.postType === 'video';
+  const drafts = [
+    {
+      img: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=300&q=80',
+      prompt: 'Close-up serum drops, golden hour lighting. Glowing skin effect.',
+      style: '✨ Clean & Aesthetic',
+      caption: 'Unlock your glass skin glow today! 💧✨',
+      tags: '#GlowUp #SkincareRoutine #TikTokMadeMeBuyIt'
+    },
+    {
+      img: 'https://images.unsplash.com/photo-1616683693504-3ea7e9ad6fec?auto=format&fit=crop&w=300&q=80',
+      prompt: 'Dynamic transition from dull to radiant skin. Fast-paced beat.',
+      style: '⚡ 快节奏展示',
+      caption: 'The only serum you will ever need! Grab yours now before it sells out! 🏃‍♀️💨',
+      tags: '#MustHave #BeautyHacks #ShopNow'
+    },
+    {
+      img: 'https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=300&q=80',
+      prompt: 'ASMR texture smearing, soft whispers, relaxing background music.',
+      style: '🗣 ASMR 沉浸',
+      caption: 'Listen to this texture... pure magic on the skin 🎧✨',
+      tags: '#ASMRSkincare #TextureTuesday #Beauty'
+    }
+  ];
+
+  const html = drafts.map((d, i) => `
+    <div class="draft-card sel" id="draft-${i}">
+      <div style="padding:10px 14px; border-bottom:1px solid var(--bd); display:flex; justify-content:space-between; align-items:center; background:var(--b3);">
+        <div style="font-size:11px; font-weight:700; color:var(--t);">方案 ${i+1} <span style="font-size:9px; font-weight:500; color:var(--t3); margin-left:6px;">${isVideo?'🎬 视频':'🖼️ 图文'}</span></div>
+        <label style="font-size:10px; display:flex; align-items:center; gap:4px; cursor:pointer;">
+          <input type="checkbox" checked onchange="document.getElementById('draft-${i}').classList.toggle('sel', this.checked)">
+          <span>选择发布</span>
+        </label>
+      </div>
+      <div class="draft-main">
+        <div class="draft-media">
+          <img src="${d.img}">
+          ${isVideo ? `<div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:32px; height:32px; border-radius:50%; background:rgba(0,0,0,0.6); display:flex; align-items:center; justify-content:center; color:#fff; font-size:14px; box-shadow:0 2px 8px rgba(0,0,0,0.3);">▶</div>` : `<div style="position:absolute; top:6px; right:6px; background:rgba(0,0,0,0.6); padding:2px 6px; border-radius:4px; font-size:9px; color:#fff;">1/3</div>`}
+        </div>
+        <div class="draft-info">
+          <div class="gf">
+            <label>生成提示词 & 风格</label>
+            <div style="display:flex; gap:6px; margin-bottom:4px;">
+              <span style="font-size:9px; padding:3px 6px; border-radius:4px; background:rgba(37,244,238,.1); color:var(--cy); border:1px solid rgba(37,244,238,.2);">${d.style}</span>
+            </div>
+            <textarea style="min-height:36px; font-size:10.5px; color:var(--t2);">${d.prompt}</textarea>
+          </div>
+          <div class="gf">
+            <label>发布文案</label>
+            <textarea style="min-height:36px; font-size:10.5px;">${d.caption}</textarea>
+          </div>
+          <div class="gf">
+            <label>标签 (Tags)</label>
+            <input type="text" value="${d.tags}" style="width:100%; padding:6px 8px; font-size:10.5px; background:var(--b2); border:1px solid var(--bd); border-radius:6px; color:var(--t); outline:none;">
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  document.getElementById('draftsBox').innerHTML = html;
+  document.getElementById('draftsBox').style.display = 'flex';
+  document.getElementById('pubActionBox').style.display = 'block';
+}
+
+function showTTSPub(){
+  S.step='publish';
+  document.getElementById('panelTitle').textContent='预审 & 发布';
+  document.getElementById('panelTags').innerHTML='<span class="ph-tag ph-tag-c">Post Video API</span>';
+  document.getElementById('panelBody').innerHTML=`<div class="pub-g"><div style="display:flex;flex-direction:column;gap:8px"><div style="font-size:10px;font-weight:600;color:var(--t2);text-transform:uppercase;margin-bottom:2px">发布账号</div><div class="pa sel" onclick="this.classList.toggle('sel');this.querySelector('.pa-ck').textContent=this.classList.contains('sel')?'✓':''"><div class="pa-a">🏪</div><div style="flex:1"><div class="pa-n">GlowBeauty Official</div><div class="pa-m">45.2k 粉 · 今日 18/20</div></div><div class="pa-ck">✓</div></div><div class="pa" onclick="this.classList.toggle('sel');this.querySelector('.pa-ck').textContent=this.classList.contains('sel')?'✓':''"><div class="pa-a">📣</div><div style="flex:1"><div class="pa-n">GlowDeals US</div><div class="pa-m">12.8k 粉 · 20/20</div></div><div class="pa-ck"></div></div><div class="pa dis"><div class="pa-a">⚠️</div><div style="flex:1"><div class="pa-n">TestAccount</div><div class="pa-m" style="color:var(--er)">620 粉 <1k 无法发布</div></div><div class="pa-ck"></div></div><div class="gf" style="margin-top:4px"><label>文案</label><textarea style="min-height:42px">✨ Glass skin glow #GlowUp #TikTokMadeMeBuyIt</textarea></div></div><div style="display:flex;flex-direction:column;gap:8px"><div class="pcb"><div class="pct">🛡 Pre-check <span style="font-size:8px;padding:1.5px 5px;border-radius:5px;background:rgba(0,214,143,.1);color:var(--gn);font-weight:600">全部通过</span></div><div class="pci"><div class="pi"><span class="ic">✅</span><span class="lb">TTS 电商治理</span><span class="rs pass">PASS</span></div><div class="pi"><span class="ic">✅</span><span class="lb">社区规范</span><span class="rs pass">PASS</span></div><div class="pi"><span class="ic">✅</span><span class="lb">商品锚点</span><span class="rs pass">PASS</span></div></div><div style="font-size:9px;color:var(--t3);margin-top:4px">配额 47/50</div></div><div style="background:var(--b2);border:1px solid rgba(255,167,38,.12);border-radius:8px;padding:10px"><div style="font-size:10px;font-weight:600;color:var(--wa);margin-bottom:4px">💡 Quality Check</div><div style="font-size:9.5px;color:var(--t2);padding:3px 6px;background:var(--b3);border-radius:5px;margin-bottom:3px">前3秒增加注意力钩子</div><div style="font-size:8px;color:var(--t3)">不阻止发布</div></div><button class="g-btn" id="pubBtn" onclick="doPub()">🚀 确认发布到 TikTok Shop</button><div style="display:flex;gap:6px;margin-top:6px"><button class="g-btn sec" onclick="showTTSGen()">← 生成</button><button class="g-btn sec" onclick="showTTSProducts()">← 选品</button></div></div></div>`;
+}
+
+function doPub(){
+  const b=document.getElementById('pubBtn');b.textContent='⏳ 发布中...';b.disabled=true;
+  am('a','📤 上传并绑定商品锚点...');
+  setTimeout(()=>{
+    b.textContent='✅ 发布成功！';b.style.background='linear-gradient(135deg,var(--gn),#00aa66)';
+    toast('🎉 发布成功！');
+    am('a','🎉 <strong>视频已发布到 TikTok Shop！</strong>商品锚点已绑定，2-5 分钟后可见。<div class="cp"><button class="ck" onclick="showTTSProducts()">🔁 继续做下一批</button><button class="ck" onclick="goHome()">🏠 返回首页</button><button class="ck" onclick="openScene(\'tts\')">📊 查看数据</button></div>');
+  },2000);
+}
+
+// Init auth display
+updAuth();
+</script>
+</body>
+</html>
